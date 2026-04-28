@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EE CRM">
+<meta name="application-name" content="EE CRM">
+<meta name="theme-color" content="#C9A84C">
+<meta name="description" content="The Estate Empire Lead Management CRM">
+
+<title>Estate Empire CRM</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
+
+<!-- Splash screens for iOS (optional) -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<!-- Fonts - loaded with fallback for offline -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════════════ */
+:root {
+  --gold: #C9A84C; --gold-light: #E2C97E;
+  --black: #0A0A0A; --dark: #111111; --dark2: #1A1A1A; --dark3: #222;
+  --white: #F5F0E8; --grey: #555;
+  --green: #4CAF50; --red: #E53935; --blue: #2196F3; --orange: #FF9800;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ════════════════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;-webkit-text-size-adjust:100%;}
+body{
+  height:100%;font-family:'Rajdhani',sans-serif,system-ui;
+  background:var(--black);color:var(--white);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  padding-top:var(--safe-top);
+}
+
+/* ════════════════════════════════════════════════════
+   LAYOUT — DESKTOP SIDEBAR + MOBILE BOTTOM NAV
+════════════════════════════════════════════════════ */
+.app{display:flex;height:calc(100vh - var(--safe-top));position:relative;}
+
+/* ── Sidebar (desktop) ── */
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--dark);
+  border-right:1px solid rgba(201,168,76,0.12);
+  display:flex;flex-direction:column;padding:0 0 24px;
+  position:fixed;height:100%;z-index:50;top:var(--safe-top);
+}
+.sb-logo{padding:24px 22px 18px;border-bottom:1px solid rgba(201,168,76,0.1);font-family:'Bebas Neue',cursive,system-ui;font-size:1.1rem;letter-spacing:0.08em;color:var(--white);}
+.sb-logo span{color:var(--gold);}
+.sb-logo small{display:block;font-family:'Rajdhani',sans-serif,system-ui;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,240,232,0.3);margin-top:2px;font-weight:600;}
+.sb-section{padding:18px 16px 7px;font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(245,240,232,0.28);font-weight:700;}
+.sb-link{display:flex;align-items:center;gap:12px;padding:11px 18px;margin:1px 8px;border-radius:6px;font-size:0.82rem;font-weight:600;letter-spacing:0.06em;color:rgba(245,240,232,0.5);cursor:pointer;transition:all 0.2s;text-decoration:none;border:none;background:none;width:calc(100% - 16px);text-align:left;}
+.sb-link svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0;}
+.sb-link:hover{background:rgba(201,168,76,0.08);color:var(--white);}
+.sb-link.active{background:rgba(201,168,76,0.12);color:var(--gold);}
+.sb-badge{margin-left:auto;background:var(--gold);color:var(--black);font-size:0.58rem;font-weight:700;padding:2px 7px;border-radius:100px;min-width:20px;text-align:center;}
+.sb-footer{margin-top:auto;padding:14px 20px;border-top:1px solid rgba(201,168,76,0.1);font-size:0.65rem;color:rgba(245,240,232,0.25);letter-spacing:0.05em;}
+
+/* ── Bottom nav (mobile) ── */
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--dark);border-top:1px solid rgba(201,168,76,0.15);
+  padding:8px 0 calc(8px + var(--safe-bottom));
+  grid-template-columns:repeat(5,1fr);
+}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;border:none;background:none;color:rgba(245,240,232,0.4);transition:color 0.2s;position:relative;}
+.bn-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;}
+.bn-item span{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
+.bn-item.active{color:var(--gold);}
+.bn-badge{position:absolute;top:4px;right:50%;transform:translateX(14px);background:var(--gold);color:var(--black);font-size:0.5rem;font-weight:700;padding:1px 5px;border-radius:100px;min-width:16px;text-align:center;}
+
+/* ── Main content area ── */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;height:100%;overflow:hidden;}
+
+/* ════════════════════════════════════════════════════
+   TOPBAR
+════════════════════════════════════════════════════ */
+.topbar{height:60px;background:var(--dark);border-bottom:1px solid rgba(201,168,76,0.1);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;}
+.topbar-title{font-family:'Bebas Neue',cursive,system-ui;font-size:1.4rem;letter-spacing:0.04em;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-time{font-size:0.7rem;letter-spacing:0.12em;color:rgba(245,240,232,0.35);}
+
+/* ── Install banner ── */
+.install-banner{background:rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.2);padding:10px 28px;display:none;align-items:center;gap:14px;flex-shrink:0;}
+.install-banner.show{display:flex;}
+.install-banner-text{font-size:0.8rem;color:rgba(245,240,232,0.7);flex:1;letter-spacing:0.03em;}
+.install-banner-text strong{color:var(--gold);}
+.install-close{background:none;border:none;color:rgba(245,240,232,0.3);cursor:pointer;font-size:1.2rem;line-height:1;padding:4px;}
+
+/* ════════════════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════════════════ */
+.btn{font-family:'Rajdhani',sans-serif,system-ui;font-size:0.72rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;padding:9px 18px;border:none;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;-webkit-tap-highlight-color:transparent;}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;}
+.btn-gold{background:var(--gold);color:var(--black);}
+.btn-gold:hover,.btn-gold:active{background:var(--gold-light);}
+.btn-outline{background:transparent;color:var(--white);border:1px solid rgba(201,168,76,0.3);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-danger{background:rgba(229,57,53,0.15);color:#ef5350;border:1px solid rgba(229,57,53,0.25);}
+.btn-danger:hover,.btn-danger:active{background:rgba(229,57,53,0.28);}
+.btn-sm{padding:6px 12px;font-size:0.64rem;}
+.btn-icon{padding:8px;border:1px solid rgba(201,168,76,0.18);background:none;color:rgba(245,240,232,0.5);cursor:pointer;border-radius:4px;transition:all 0.15s;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent;}
+.btn-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;}
+.btn-icon:hover{border-color:var(--gold);color:var(--gold);}
+.btn-icon.del:hover{border-color:var(--red);color:var(--red);}
+
+/* ════════════════════════════════════════════════════
+   CONTENT + VIEWS
+════════════════════════════════════════════════════ */
+.content{flex:1;overflow-y:auto;padding:24px 28px;-webkit-overflow-scrolling:touch;}
+.view{display:none;}
+.view.active{display:block;}
+
+/* ════════════════════════════════════════════════════
+   STAT CARDS
+════════════════════════════════════════════════════ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);padding:18px 20px;position:relative;overflow:hidden;transition:border-color 0.25s;}
+.stat-card:hover{border-color:rgba(201,168,76,0.25);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.gold::before{background:var(--gold);}
+.stat-card.green::before{background:var(--green);}
+.stat-card.blue::before{background:var(--blue);}
+.stat-card.orange::before{background:var(--orange);}
+.stat-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:700;color:rgba(245,240,232,0.38);margin-bottom:8px;}
+.stat-val{font-family:'Bebas Neue',cursive,system-ui;font-size:2.4rem;line-height:1;color:var(--white);}
+.stat-val.gold-text{color:var(--gold);}
+.stat-sub{font-size:0.68rem;color:rgba(245,240,232,0.3);margin-top:5px;letter-spacing:0.05em;}
+
+/* ════════════════════════════════════════════════════
+   FILTERS
+════════════════════════════════════════════════════ */
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+.search-wrap{position:relative;flex:1;min-width:160px;}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:rgba(245,240,232,0.3);fill:none;stroke-width:2;pointer-events:none;}
+.search-input{width:100%;background:var(--dark2);border:1px solid rgba(201,168,76,0.12);color:var(--white);font-family:'Rajdhani',sans-serif,system-ui;font-size:0.88rem;padding:9px 12px 9px 34px;outline:none;transition:border-color 0.2s;}
+.search-input::placeholder{color:rgba(245,240,232,0.22);}
+.search-input:focus{border-color:rgba(201,168,76,0.4);}
+.filter-select{background:var(--dark2);border:1px solid rgba(201,168,76,0.12);color:var(--white);font-family:'Rajdhani',sans-serif,system-ui;font-size:0.8rem;font-weight:600;padding:9px 12px;outline:none;cursor:pointer;}
+.filter-select:focus{border-color:rgba(201,168,76,0.4);}
+.filter-select option{background:#1a1a1a;}
+
+/* ════════════════════════════════════════════════════
+   LEADS TABLE
+════════════════════════════════════════════════════ */
+.table-wrap{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);overflow:hidden;overflow-x:auto;}
+.table-header{display:grid;grid-template-columns:28px 1.8fr 1.2fr 1fr 1fr 1fr 0.9fr 110px;gap:0;padding:10px 14px;border-bottom:1px solid rgba(201,168,76,0.1);background:rgba(201,168,76,0.04);min-width:700px;}
+.th{font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:700;color:rgba(245,240,232,0.32);}
+.lead-row{display:grid;grid-template-columns:28px 1.8fr 1.2fr 1fr 1fr 1fr 0.9fr 110px;gap:0;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 0.15s;align-items:center;cursor:pointer;min-width:700px;}
+.lead-row:hover,.lead-row:active{background:rgba(201,168,76,0.05);}
+.lead-row:last-child{border-bottom:none;}
+.td{font-size:0.82rem;color:rgba(245,240,232,0.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;}
+.td.name{color:var(--white);font-weight:600;}
+.td.phone a{color:var(--gold);text-decoration:none;}
+.td.actions{display:flex;gap:5px;justify-content:flex-end;}
+
+/* ════════════════════════════════════════════════════
+   MOBILE LEAD CARDS (shown instead of table on small screens)
+════════════════════════════════════════════════════ */
+.mobile-leads{display:none;flex-direction:column;gap:10px;}
+.mobile-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);padding:16px;cursor:pointer;transition:border-color 0.2s;position:relative;}
+.mobile-card:active{border-color:rgba(201,168,76,0.3);}
+.mobile-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold);opacity:0;transition:opacity 0.2s;}
+.mobile-card:active::before{opacity:1;}
+.mc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.mc-name{font-size:1rem;font-weight:700;color:var(--white);}
+.mc-city{font-size:0.72rem;color:rgba(245,240,232,0.38);}
+.mc-body{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+.mc-item{font-size:0.75rem;color:rgba(245,240,232,0.5);}
+.mc-item strong{color:rgba(245,240,232,0.82);display:block;font-size:0.8rem;}
+.mc-footer{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05);}
+.mc-footer .btn{flex:1;justify-content:center;padding:8px 10px;font-size:0.65rem;}
+
+/* ════════════════════════════════════════════════════
+   STATUS BADGES
+════════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:0.58rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:100px;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.badge-new{background:rgba(33,150,243,0.12);color:#64b5f6;border:1px solid rgba(33,150,243,0.25);}
+.badge-new::before{background:#64b5f6;}
+.badge-contacted{background:rgba(255,152,0,0.12);color:#ffb74d;border:1px solid rgba(255,152,0,0.25);}
+.badge-contacted::before{background:#ffb74d;}
+.badge-visited{background:rgba(156,39,176,0.12);color:#ce93d8;border:1px solid rgba(156,39,176,0.25);}
+.badge-visited::before{background:#ce93d8;}
+.badge-negotiating{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.25);}
+.badge-negotiating::before{background:var(--gold);}
+.badge-closed{background:rgba(76,175,80,0.12);color:#81c784;border:1px solid rgba(76,175,80,0.25);}
+.badge-closed::before{background:#81c784;}
+.badge-lost{background:rgba(229,57,53,0.1);color:#ef9a9a;border:1px solid rgba(229,57,53,0.2);}
+.badge-lost::before{background:#ef9a9a;}
+
+/* ════════════════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════════════════ */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{width:60px;height:60px;border-radius:50%;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+.empty-icon svg{width:26px;height:26px;stroke:rgba(201,168,76,0.5);fill:none;stroke-width:1.5;}
+.empty-title{font-family:'Bebas Neue',cursive,system-ui;font-size:1.5rem;color:rgba(245,240,232,0.45);margin-bottom:8px;}
+.empty-text{font-size:0.82rem;color:rgba(245,240,232,0.28);}
+
+/* ════════════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:0;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--dark);border:1px solid rgba(201,168,76,0.2);border-bottom:none;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;position:relative;border-radius:16px 16px 0 0;padding-bottom:var(--safe-bottom);}
+.modal::before{content:'';position:absolute;top:0;left:0;width:48px;height:2px;background:var(--gold);}
+.modal::after{content:'';position:absolute;top:0;left:0;width:2px;height:48px;background:var(--gold);}
+.modal-drag{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 0;}
+.modal-header{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.06);}
+.modal-title{font-family:'Bebas Neue',cursive,system-ui;font-size:1.5rem;letter-spacing:0.04em;}
+.modal-close{background:none;border:none;color:rgba(245,240,232,0.4);cursor:pointer;padding:6px;transition:color 0.2s;-webkit-tap-highlight-color:transparent;}
+.modal-close:hover{color:var(--white);}
+.modal-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5;}
+.modal-body{padding:20px 24px;}
+.modal-footer{padding:14px 24px 20px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid rgba(255,255,255,0.06);}
+
+/* ── Form fields ── */
+.fgrp{margin-bottom:16px;}
+.flabel{display:block;font-size:0.6rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,240,232,0.38);margin-bottom:7px;}
+.finput,.fselect,.ftextarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.15);color:var(--white);font-family:'Rajdhani',sans-serif,system-ui;font-size:0.95rem;padding:11px 13px;outline:none;transition:border-color 0.2s;resize:vertical;-webkit-appearance:none;border-radius:0;}
+.finput::placeholder,.ftextarea::placeholder{color:rgba(245,240,232,0.2);}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--gold);}
+.fselect{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23C9A84C' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;background-color:rgba(255,255,255,0.04);}
+.fselect option{background:#1a1a1a;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ════════════════════════════════════════════════════
+   DETAIL PANEL (full-screen on mobile, slide-in on desktop)
+════════════════════════════════════════════════════ */
+.detail-panel{position:fixed;top:0;right:-480px;width:460px;height:100vh;background:var(--dark);border-left:1px solid rgba(201,168,76,0.15);z-index:150;transition:right 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;overflow:hidden;padding-top:var(--safe-top);}
+.detail-panel.open{right:0;}
+.dp-header{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;}
+.dp-name{font-family:'Bebas Neue',cursive,system-ui;font-size:1.7rem;letter-spacing:0.04em;line-height:1;}
+.dp-close{background:none;border:none;color:rgba(245,240,232,0.4);cursor:pointer;padding:6px;-webkit-tap-highlight-color:transparent;}
+.dp-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5;}
+.dp-scroll{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch;}
+.dp-section{margin-bottom:24px;}
+.dp-section-title{font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;font-weight:700;color:var(--gold);margin-bottom:12px;}
+.dp-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.dp-row:last-child{border:none;}
+.dp-key{font-size:0.73rem;color:rgba(245,240,232,0.38);font-weight:600;letter-spacing:0.06em;}
+.dp-val{font-size:0.8rem;color:var(--white);text-align:right;max-width:60%;word-break:break-all;}
+.dp-val a{color:var(--gold);text-decoration:none;}
+.dp-actions{display:flex;flex-direction:column;gap:8px;padding:0 20px 20px;flex-shrink:0;padding-bottom:calc(20px + var(--safe-bottom));}
+.dp-actions .btn{width:100%;justify-content:center;}
+.dp-row-btns{display:flex;gap:8px;}
+.dp-row-btns .btn{flex:1;justify-content:center;}
+
+/* ── Notes ── */
+.notes-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.note-item{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);padding:11px 12px;position:relative;}
+.note-text{font-size:0.83rem;line-height:1.6;color:rgba(245,240,232,0.72);margin-bottom:4px;padding-right:20px;}
+.note-meta{font-size:0.6rem;color:rgba(245,240,232,0.28);letter-spacing:0.06em;}
+.note-del{position:absolute;top:8px;right:8px;background:none;border:none;color:rgba(245,240,232,0.2);cursor:pointer;font-size:1rem;line-height:1;padding:2px 4px;-webkit-tap-highlight-color:transparent;}
+.note-del:hover,.note-del:active{color:var(--red);}
+.note-input-row{display:flex;gap:8px;}
+.note-input-row .finput{flex:1;}
+
+/* ════════════════════════════════════════════════════
+   PIPELINE
+════════════════════════════════════════════════════ */
+.pipeline-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;}
+.pipeline-wrap{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:12px;min-width:1100px;}
+.pipeline-col{background:var(--dark2);border:1px solid rgba(255,255,255,0.06);padding:12px;}
+.pipeline-col-header{margin-bottom:12px;}
+.pipeline-col-title{font-size:0.63rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:3px;}
+.pipeline-col-count{font-size:0.6rem;color:rgba(245,240,232,0.3);}
+.pipeline-card{background:var(--dark3);border:1px solid rgba(255,255,255,0.06);padding:11px;margin-bottom:7px;cursor:pointer;transition:border-color 0.2s;-webkit-tap-highlight-color:transparent;}
+.pipeline-card:hover,.pipeline-card:active{border-color:rgba(201,168,76,0.3);}
+.pipeline-card-name{font-size:0.83rem;font-weight:700;color:var(--white);margin-bottom:3px;}
+.pipeline-card-detail{font-size:0.7rem;color:rgba(245,240,232,0.38);}
+.pipeline-card-phone{font-size:0.7rem;color:var(--gold);margin-top:5px;}
+
+/* ════════════════════════════════════════════════════
+   ANALYTICS
+════════════════════════════════════════════════════ */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;}
+.chart-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);padding:22px;}
+.chart-title{font-size:0.63rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:700;color:rgba(245,240,232,0.45);margin-bottom:18px;}
+.bar-chart{display:flex;flex-direction:column;gap:10px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:0.73rem;color:rgba(245,240,232,0.55);min-width:90px;text-align:right;}
+.bar-track{flex:1;height:9px;background:rgba(255,255,255,0.05);overflow:hidden;}
+.bar-fill{height:100%;background:var(--gold);transition:width 0.9s ease;}
+.bar-val{font-size:0.7rem;font-weight:700;color:var(--gold);min-width:26px;}
+.source-grid{display:flex;flex-direction:column;gap:8px;}
+.source-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);}
+.source-name{font-size:0.78rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.source-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.source-count{font-family:'Bebas Neue',cursive,system-ui;font-size:1.3rem;color:var(--gold);}
+
+/* ════════════════════════════════════════════════════
+   OFFLINE INDICATOR
+════════════════════════════════════════════════════ */
+.offline-bar{background:#333;border-bottom:1px solid #444;padding:6px 20px;text-align:center;font-size:0.7rem;letter-spacing:0.12em;color:rgba(245,240,232,0.6);display:none;}
+.offline-bar.show{display:block;}
+
+/* ════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════ */
+.toast{position:fixed;bottom:calc(80px + var(--safe-bottom));right:16px;background:var(--dark2);border:1px solid rgba(201,168,76,0.3);border-left:3px solid var(--gold);padding:12px 18px;font-size:0.8rem;font-weight:600;letter-spacing:0.05em;z-index:9999;transform:translateY(140px);opacity:0;transition:all 0.35s ease;pointer-events:none;max-width:300px;border-radius:4px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{border-left-color:var(--red);}
+
+/* ════════════════════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════════════════════ */
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.2);border-radius:2px;}
+
+/* ════════════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════════════ */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .bottom-nav{display:grid;}
+  .main{margin-left:0;}
+  .topbar{padding:0 16px;height:56px;}
+  .content{padding:16px;padding-bottom:calc(80px + var(--safe-bottom));}
+  .stats-row{grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-card{padding:14px 16px;}
+  .stat-val{font-size:2rem;}
+  /* Hide table on mobile, show cards */
+  .table-wrap,.table-header{display:none!important;}
+  .mobile-leads{display:flex;}
+  .analytics-grid{grid-template-columns:1fr;}
+  .detail-panel{width:100%;right:-100%;border-left:none;border-top:1px solid rgba(201,168,76,0.15);}
+  .detail-panel.open{right:0;}
+  .modal-overlay{align-items:flex-end;}
+  .frow{grid-template-columns:1fr;}
+  .filter-bar{gap:8px;}
+  .filter-select{font-size:0.75rem;padding:8px 10px;}
+  .install-banner{padding:8px 16px;}
+  .toast{bottom:calc(72px + var(--safe-bottom));left:16px;right:16px;max-width:none;}
+}
+@media(min-width:769px) and (max-width:1100px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .analytics-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- Offline indicator -->
+<div class="offline-bar" id="offline-bar">📡 You're offline — app is running from cache. All data is saved locally.</div>
+
+<div class="app">
+
+  <!-- ═══ DESKTOP SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sb-logo">THE <span>ESTATE</span> EMPIRE<small>Lead CRM v1.0</small></div>
+    <div class="sb-section">Menu</div>
+    <button class="sb-link active" onclick="showView('dashboard',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="sb-link" onclick="showView('leads',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>All Leads</span>
+      <span class="sb-badge" id="sb-lead-count">0</span>
+    </button>
+    <button class="sb-link" onclick="showView('pipeline',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Pipeline</span>
+    </button>
+    <button class="sb-link" onclick="showView('analytics',this)">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Analytics</span>
+    </button>
+    <div class="sb-section">Actions</div>
+    <button class="sb-link" onclick="openAddModal()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Add Lead</span>
+    </button>
+    <button class="sb-link" onclick="exportCSV()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export CSV</span>
+    </button>
+    <div class="sb-footer" id="sb-offline-status">● Online</div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- Install banner -->
+    <div class="install-banner" id="install-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <div class="install-banner-text"><strong>Install as App</strong> — Add to your home screen for quick access, works offline too.</div>
+      <button class="btn btn-gold btn-sm" id="install-btn">Install</button>
+      <button class="install-close" onclick="dismissInstall()">×</button>
+    </div>
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title" id="view-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="clock"></div>
+        <button class="btn btn-gold" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="hide-xs">Add Lead</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats-row">
+          <div class="stat-card gold"><div class="stat-label">Total Leads</div><div class="stat-val gold-text" id="st-total">0</div><div class="stat-sub">All time</div></div>
+          <div class="stat-card green"><div class="stat-label">New Today</div><div class="stat-val" id="st-today">0</div><div class="stat-sub">Last 24 hours</div></div>
+          <div class="stat-card blue"><div class="stat-label">In Progress</div><div class="stat-val" id="st-active">0</div><div class="stat-sub">Contacted + Visiting</div></div>
+          <div class="stat-card orange"><div class="stat-label">Closed</div><div class="stat-val" id="st-closed">0</div><div class="stat-sub">All time</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:700;color:rgba(245,240,232,0.45);">Recent Leads</div>
+          <button class="btn btn-outline btn-sm" onclick="showView('leads',null)">View All →</button>
+        </div>
+        <div class="table-wrap" id="recent-table"></div>
+        <div class="mobile-leads" id="recent-mobile"></div>
+      </div>
+
+      <!-- ALL LEADS -->
+      <div class="view" id="view-leads">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" id="search-input" type="text" placeholder="Search name, phone, plot..." oninput="renderLeadsTable()">
+          </div>
+          <select class="filter-select" id="filter-status" onchange="renderLeadsTable()">
+            <option value="">All Statuses</option>
+            <option>New</option><option>Contacted</option><option>Site Visited</option>
+            <option>Negotiating</option><option>Closed</option><option>Lost</option>
+          </select>
+          <select class="filter-select" id="filter-type" onchange="renderLeadsTable()">
+            <option value="">All Types</option>
+            <option>Industrial</option><option>Residential</option><option>Both</option><option>Rental</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+        </div>
+        <div class="table-wrap" id="leads-table"></div>
+        <div class="mobile-leads" id="leads-mobile"></div>
+      </div>
+
+      <!-- PIPELINE -->
+      <div class="view" id="view-pipeline">
+        <div class="pipeline-scroll">
+          <div class="pipeline-wrap" id="pipeline-board"></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="view" id="view-analytics">
+        <div class="stats-row">
+          <div class="stat-card gold"><div class="stat-label">Conversion</div><div class="stat-val gold-text" id="an-conv">0%</div><div class="stat-sub">Leads → Closed</div></div>
+          <div class="stat-card green"><div class="stat-label">This Week</div><div class="stat-val" id="an-week">0</div><div class="stat-sub">New leads</div></div>
+          <div class="stat-card blue"><div class="stat-label">Industrial</div><div class="stat-val" id="an-ind">0</div><div class="stat-sub">Enquiries</div></div>
+          <div class="stat-card orange"><div class="stat-label">Residential</div><div class="stat-val" id="an-res">0</div><div class="stat-sub">Enquiries</div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card"><div class="chart-title">Leads by Status</div><div class="bar-chart" id="chart-status"></div></div>
+          <div class="chart-card"><div class="chart-title">Leads by Source</div><div class="source-grid" id="chart-source"></div></div>
+          <div class="chart-card"><div class="chart-title">Plot Interest</div><div class="bar-chart" id="chart-plot"></div></div>
+          <div class="chart-card"><div class="chart-title">Budget Distribution</div><div class="bar-chart" id="chart-budget"></div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ═══ MOBILE BOTTOM NAV ═══ -->
+<nav class="bottom-nav">
+  <button class="bn-item active" id="bn-dashboard" onclick="showView('dashboard',null);setBnActive('bn-dashboard')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="bn-item" id="bn-leads" onclick="showView('leads',null);setBnActive('bn-leads')">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    <span>Leads</span>
+    <span class="bn-badge" id="bn-badge">0</span>
+  </button>
+  <button class="bn-item" id="bn-add" onclick="openAddModal()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Add</span>
+  </button>
+  <button class="bn-item" id="bn-pipeline" onclick="showView('pipeline',null);setBnActive('bn-pipeline')">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Pipeline</span>
+  </button>
+  <button class="bn-item" id="bn-analytics" onclick="showView('analytics',null);setBnActive('bn-analytics')">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Stats</span>
+  </button>
+</nav>
+
+<!-- ═══ ADD / EDIT MODAL ═══ -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title-text">Add New Lead</div>
+      <button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Full Name *</label><input class="finput" id="f-name" placeholder="e.g. Rajesh Agarwal" autocomplete="name"></div>
+        <div class="fgrp"><label class="flabel">Phone *</label><input class="finput" id="f-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">City</label><input class="finput" id="f-city" placeholder="Delhi" autocomplete="address-level2"></div>
+        <div class="fgrp"><label class="flabel">Email</label><input class="finput" id="f-email" type="email" placeholder="email@example.com" autocomplete="email"></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Interested In</label>
+          <select class="fselect" id="f-type"><option value="">Select type</option><option>Industrial</option><option>Residential</option><option>Both</option><option>Rental</option></select></div>
+        <div class="fgrp"><label class="flabel">Budget</label>
+          <select class="fselect" id="f-budget"><option value="">Select budget</option><option value="₹2–5 Cr">₹2–5 Crore</option><option value="₹5–15 Cr">₹5–15 Crore</option><option value="₹15–50 Cr">₹15–50 Crore</option><option value="₹50 Cr+">₹50 Crore+</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Plot Interest</label>
+          <select class="fselect" id="f-plot"><option value="">Not specified</option><optgroup label="Industrial"><option>Ecotech I</option><option>Ecotech II</option><option>Ecotech III</option><option>Udyog Kendra I</option><option>Udyog Kendra II</option><option>Ecotech 8</option></optgroup><optgroup label="Residential"><option>Alpha I</option><option>Alpha II</option><option>Beta I</option><option>Gamma</option><option>Delta</option><option>ETA</option></optgroup></select></div>
+        <div class="fgrp"><label class="flabel">Lead Source</label>
+          <select class="fselect" id="f-source"><option value="Website">Website</option><option value="NOVA Chat">NOVA Chat</option><option value="Google Ads">Google Ads</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="WhatsApp">WhatsApp</option><option value="Referral">Referral</option><option value="Walk-in">Walk-in</option><option value="Manual">Manual</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Status</label>
+          <select class="fselect" id="f-status"><option>New</option><option>Contacted</option><option>Site Visited</option><option>Negotiating</option><option>Closed</option><option>Lost</option></select></div>
+        <div class="fgrp"><label class="flabel">Follow-up Date</label><input class="finput" id="f-followup" type="date"></div>
+      </div>
+      <div class="fgrp"><label class="flabel">Notes</label><textarea class="ftextarea finput" id="f-notes" rows="2" placeholder="Additional notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveLead()">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Lead
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DETAIL PANEL ═══ -->
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-header">
+    <div>
+      <div class="dp-name" id="dp-name">—</div>
+      <div id="dp-status-badge" style="margin-top:6px;"></div>
+    </div>
+    <button class="dp-close" onclick="closeDetail()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="dp-scroll">
+    <div class="dp-section"><div class="dp-section-title">Contact</div><div id="dp-contact"></div></div>
+    <div class="dp-section"><div class="dp-section-title">Lead Details</div><div id="dp-details"></div></div>
+    <div class="dp-section">
+      <div class="dp-section-title">Update Status</div>
+      <select class="fselect" id="dp-status-select" onchange="updateLeadStatus()" style="width:100%">
+        <option>New</option><option>Contacted</option><option>Site Visited</option><option>Negotiating</option><option>Closed</option><option>Lost</option>
+      </select>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Notes & Activity</div>
+      <div class="notes-list" id="dp-notes"></div>
+      <div class="note-input-row">
+        <input class="finput" id="note-input" placeholder="Add a note..." onkeydown="if(event.key==='Enter')addNote()">
+        <button class="btn btn-gold btn-sm" onclick="addNote()">Add</button>
+      </div>
+    </div>
+  </div>
+  <div class="dp-actions">
+    <div class="dp-row-btns">
+      <a class="btn btn-gold" id="dp-call-btn" href="#" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.5a19.79 19.79 0 01-3-8.59A2 2 0 012.05 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        Call
+      </a>
+      <a class="btn btn-outline" id="dp-wa-btn" href="#" target="_blank" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+        WhatsApp
+      </a>
+    </div>
+    <div class="dp-row-btns">
+      <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="editCurrentLead()">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit
+      </button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center;" onclick="deleteLead()">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// PWA: Register service worker
+// ══════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// PWA: Install prompt
+// ══════════════════════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+  if (outcome === 'accepted') showToast('✅ App installed! Find it on your home screen.');
+});
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('ee_install_dismissed', '1');
+}
+if (localStorage.getItem('ee_install_dismissed')) {
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════
+// Online / Offline detection
+// ══════════════════════════════════════════════════════
+function updateOnlineStatus() {
+  const offline = !navigator.onLine;
+  document.getElementById('offline-bar').classList.toggle('show', offline);
+  const sbStatus = document.getElementById('sb-offline-status');
+  if (sbStatus) sbStatus.textContent = offline ? '● Offline' : '● Online';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// Handle URL hash for shortcuts
+if (location.hash === '#add') { window.addEventListener('load', openAddModal); }
+if (location.hash === '#leads') { window.addEventListener('load', () => showView('leads', null)); }
+
+// ══════════════════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════════════════
+const STORAGE_KEY = 'ee_crm_leads_v1';
+function getLeads() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { return []; } }
+function saveLeads(leads) { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); refreshAll(); }
+function genId() { return 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2,6); }
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const titles = {dashboard:'Dashboard',leads:'All Leads',pipeline:'Pipeline',analytics:'Analytics'};
+  document.getElementById('view-title').textContent = titles[name] || name;
+  closeDetail();
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'leads') renderLeadsTable();
+  if (name === 'pipeline') renderPipeline();
+  if (name === 'analytics') renderAnalytics();
+}
+function setBnActive(id) {
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function statusClass(s) {
+  const m = {New:'new',Contacted:'contacted','Site Visited':'visited',Negotiating:'negotiating',Closed:'closed',Lost:'lost'};
+  return 'badge badge-'+(m[s]||'new');
+}
+function fmtDate(ts) { return ts ? new Date(ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—'; }
+
+// ══════════════════════════════════════════════════════
+// TABLE (desktop) + MOBILE CARDS
+// ══════════════════════════════════════════════════════
+function tableHTML(leads) {
+  if (!leads || !leads.length) return `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="empty-title">No Leads Yet</div><div class="empty-text">Leads from your website appear here automatically.</div></div>`;
+  return `<div class="table-header"><div class="th">#</div><div class="th">Name</div><div class="th">Phone</div><div class="th">Type</div><div class="th">Budget</div><div class="th">Source</div><div class="th">Status</div><div class="th" style="text-align:right">Actions</div></div>`
+    + leads.map((l,i) => `<div class="lead-row" onclick="openDetail('${l.id}')"><div class="td" style="color:rgba(245,240,232,0.28);font-size:0.7rem;">${i+1}</div><div class="td name">${esc(l.name)}<div style="font-size:0.65rem;color:rgba(245,240,232,0.32);font-weight:400;margin-top:1px;">${esc(l.city||'')}</div></div><div class="td phone"><a href="tel:${l.phone}" onclick="event.stopPropagation()">${esc(l.phone)}</a></div><div class="td">${esc(l.type||'—')}</div><div class="td">${esc(l.budget||'—')}</div><div class="td">${esc(l.source||'—')}</div><div class="td"><span class="${statusClass(l.status)}">${esc(l.status||'New')}</span></div><div class="td actions" onclick="event.stopPropagation()"><button class="btn-icon" onclick="openDetail('${l.id}')" title="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn-icon" onclick="openEditModal('${l.id}')" title="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn-icon del" onclick="deleteLeadById('${l.id}')" title="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div></div>`).join('');
+}
+
+function mobileCardsHTML(leads) {
+  if (!leads || !leads.length) return `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="empty-title">No Leads Yet</div><div class="empty-text">Leads from your website appear here automatically.</div></div>`;
+  return leads.map(l => `
+    <div class="mobile-card" onclick="openDetail('${l.id}')">
+      <div class="mc-header">
+        <div><div class="mc-name">${esc(l.name)}</div><div class="mc-city">${esc(l.city||'—')} · ${esc(l.source||'—')}</div></div>
+        <span class="${statusClass(l.status)}">${esc(l.status||'New')}</span>
+      </div>
+      <div class="mc-body">
+        <div class="mc-item"><strong>${esc(l.phone)}</strong>Phone</div>
+        <div class="mc-item"><strong>${esc(l.type||'—')}</strong>Type</div>
+        <div class="mc-item"><strong>${esc(l.budget||'—')}</strong>Budget</div>
+        <div class="mc-item"><strong>${fmtDate(l.createdAt)}</strong>Added</div>
+      </div>
+      <div class="mc-footer" onclick="event.stopPropagation()">
+        <a class="btn btn-gold btn-sm" href="tel:${l.phone}" style="text-decoration:none;">📞 Call</a>
+        <a class="btn btn-outline btn-sm" href="https://wa.me/${l.phone.replace(/[^0-9]/g,'')}" target="_blank" style="text-decoration:none;">💬 WhatsApp</a>
+        <button class="btn btn-outline btn-sm" onclick="openEditModal('${l.id}')">Edit</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const leads = getLeads();
+  const today = new Date().toDateString();
+  document.getElementById('st-total').textContent = leads.length;
+  document.getElementById('st-today').textContent = leads.filter(l => new Date(l.createdAt).toDateString() === today).length;
+  document.getElementById('st-active').textContent = leads.filter(l => ['Contacted','Site Visited'].includes(l.status)).length;
+  document.getElementById('st-closed').textContent = leads.filter(l => l.status === 'Closed').length;
+  document.getElementById('sb-lead-count').textContent = leads.length;
+  document.getElementById('bn-badge').textContent = leads.length;
+  const recent = [...leads].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
+  document.getElementById('recent-table').innerHTML = tableHTML(recent);
+  document.getElementById('recent-mobile').innerHTML = mobileCardsHTML(recent);
+}
+
+// ══════════════════════════════════════════════════════
+// LEADS TABLE
+// ══════════════════════════════════════════════════════
+function renderLeadsTable() {
+  let leads = getLeads();
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const fStatus = document.getElementById('filter-status')?.value||'';
+  const fType = document.getElementById('filter-type')?.value||'';
+  if (q) leads = leads.filter(l => (l.name+l.phone+(l.plot||'')+(l.city||'')).toLowerCase().includes(q));
+  if (fStatus) leads = leads.filter(l => l.status === fStatus);
+  if (fType) leads = leads.filter(l => l.type === fType);
+  leads = leads.sort((a,b) => b.createdAt - a.createdAt);
+  document.getElementById('leads-table').innerHTML = tableHTML(leads);
+  document.getElementById('leads-mobile').innerHTML = mobileCardsHTML(leads);
+}
+
+// ══════════════════════════════════════════════════════
+// PIPELINE
+// ══════════════════════════════════════════════════════
+function renderPipeline() {
+  const leads = getLeads();
+  const stages = ['New','Contacted','Site Visited','Negotiating','Closed','Lost'];
+  const colors = {New:'#64b5f6',Contacted:'#ffb74d','Site Visited':'#ce93d8',Negotiating:'#C9A84C',Closed:'#81c784',Lost:'#ef9a9a'};
+  document.getElementById('pipeline-board').innerHTML = stages.map(s => {
+    const sl = leads.filter(l => (l.status||'New') === s);
+    return `<div class="pipeline-col"><div class="pipeline-col-header"><div class="pipeline-col-title" style="color:${colors[s]}">${s}</div><div class="pipeline-col-count">${sl.length} lead${sl.length!==1?'s':''}</div></div>
+    ${sl.map(l=>`<div class="pipeline-card" onclick="openDetail('${l.id}')"><div class="pipeline-card-name">${esc(l.name)}</div><div class="pipeline-card-detail">${esc(l.type||'—')} · ${esc(l.budget||'—')}</div><div class="pipeline-card-phone">${esc(l.phone)}</div></div>`).join('')||'<div style="font-size:0.7rem;color:rgba(245,240,232,0.18);text-align:center;padding:18px 0;">Empty</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════════════
+function renderAnalytics() {
+  const leads = getLeads();
+  const now = new Date();
+  const weekAgo = new Date(now - 7*24*60*60*1000);
+  const closed = leads.filter(l=>l.status==='Closed').length;
+  document.getElementById('an-conv').textContent = leads.length ? Math.round(closed/leads.length*100)+'%' : '0%';
+  document.getElementById('an-week').textContent = leads.filter(l=>new Date(l.createdAt)>weekAgo).length;
+  document.getElementById('an-ind').textContent = leads.filter(l=>l.type==='Industrial').length;
+  document.getElementById('an-res').textContent = leads.filter(l=>l.type==='Residential').length;
+  const statuses=['New','Contacted','Site Visited','Negotiating','Closed','Lost'];
+  const max1=Math.max(...statuses.map(s=>leads.filter(l=>(l.status||'New')===s).length),1);
+  document.getElementById('chart-status').innerHTML=statuses.map(s=>{const c=leads.filter(l=>(l.status||'New')===s).length;return`<div class="bar-row"><div class="bar-label">${s}</div><div class="bar-track"><div class="bar-fill" style="width:${c/max1*100}%"></div></div><div class="bar-val">${c}</div></div>`;}).join('');
+  const srcColors={Website:'#C9A84C','NOVA Chat':'#64b5f6','Google Ads':'#4285f4',Facebook:'#1877f2',Instagram:'#e1306c',WhatsApp:'#25d366',Referral:'#9C27B0','Walk-in':'#FF9800',Manual:'#888'};
+  const srcCounts={};leads.forEach(l=>{const s=l.source||'Manual';srcCounts[s]=(srcCounts[s]||0)+1;});
+  const sortedSrc=Object.entries(srcCounts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('chart-source').innerHTML=(sortedSrc.length?sortedSrc:[['No data yet',0]]).map(([s,c])=>`<div class="source-row"><div class="source-name"><span class="source-dot" style="background:${srcColors[s]||'#888'}"></span>${s}</div><div class="source-count">${c}</div></div>`).join('');
+  const plots={};leads.forEach(l=>{if(l.plot)plots[l.plot]=(plots[l.plot]||0)+1;});
+  const sp=Object.entries(plots).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max2=Math.max(...sp.map(([,c])=>c),1);
+  document.getElementById('chart-plot').innerHTML=(sp.length?sp:[['No data yet',0]]).map(([p,c])=>`<div class="bar-row"><div class="bar-label">${p}</div><div class="bar-track"><div class="bar-fill" style="width:${c/max2*100}%"></div></div><div class="bar-val">${c}</div></div>`).join('');
+  const budgets={'₹2–5 Cr':0,'₹5–15 Cr':0,'₹15–50 Cr':0,'₹50 Cr+':0};leads.forEach(l=>{if(budgets[l.budget]!==undefined)budgets[l.budget]++;});
+  const max3=Math.max(...Object.values(budgets),1);
+  document.getElementById('chart-budget').innerHTML=Object.entries(budgets).map(([b,c])=>`<div class="bar-row"><div class="bar-label">${b}</div><div class="bar-track"><div class="bar-fill" style="width:${c/max3*100}%"></div></div><div class="bar-val">${c}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// ADD / EDIT MODAL
+// ══════════════════════════════════════════════════════
+function openAddModal() {
+  document.getElementById('modal-title-text').textContent='Add New Lead';
+  document.getElementById('edit-id').value='';
+  ['name','phone','city','email','notes'].forEach(f=>document.getElementById('f-'+f).value='');
+  ['type','budget','plot'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-source').value='Manual';
+  document.getElementById('f-status').value='New';
+  document.getElementById('f-followup').value='';
+  document.getElementById('lead-modal').classList.add('open');
+}
+function openEditModal(id) {
+  const l=getLeads().find(x=>x.id===id); if(!l)return;
+  document.getElementById('modal-title-text').textContent='Edit Lead';
+  document.getElementById('edit-id').value=id;
+  document.getElementById('f-name').value=l.name||'';
+  document.getElementById('f-phone').value=l.phone||'';
+  document.getElementById('f-city').value=l.city||'';
+  document.getElementById('f-email').value=l.email||'';
+  document.getElementById('f-type').value=l.type||'';
+  document.getElementById('f-budget').value=l.budget||'';
+  document.getElementById('f-plot').value=l.plot||'';
+  document.getElementById('f-source').value=l.source||'Manual';
+  document.getElementById('f-status').value=l.status||'New';
+  document.getElementById('f-followup').value=l.followup||'';
+  document.getElementById('f-notes').value=l.notesText||'';
+  document.getElementById('lead-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('lead-modal').classList.remove('open');}
+function saveLead(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  if(!name){showToast('Name is required.','error');return;}
+  if(!phone){showToast('Phone is required.','error');return;}
+  const leads=getLeads();
+  const editId=document.getElementById('edit-id').value;
+  const data={name,phone,city:document.getElementById('f-city').value.trim(),email:document.getElementById('f-email').value.trim(),type:document.getElementById('f-type').value,budget:document.getElementById('f-budget').value,plot:document.getElementById('f-plot').value,source:document.getElementById('f-source').value,status:document.getElementById('f-status').value,followup:document.getElementById('f-followup').value,notesText:document.getElementById('f-notes').value.trim()};
+  if(editId){const idx=leads.findIndex(l=>l.id===editId);if(idx>-1){Object.assign(leads[idx],data,{updatedAt:Date.now()});}}
+  else{data.id=genId();data.createdAt=Date.now();data.updatedAt=Date.now();data.notes=data.notesText?[{text:data.notesText,ts:Date.now()}]:[];leads.unshift(data);}
+  saveLeads(leads);closeModal();showToast(editId?'Lead updated.':'✅ Lead added!');
+}
+
+// ══════════════════════════════════════════════════════
+// DETAIL PANEL
+// ══════════════════════════════════════════════════════
+var currentDetailId=null;
+function openDetail(id){
+  currentDetailId=id;
+  const l=getLeads().find(x=>x.id===id); if(!l)return;
+  document.getElementById('dp-name').textContent=l.name;
+  document.getElementById('dp-status-badge').innerHTML=`<span class="${statusClass(l.status)}">${esc(l.status||'New')}</span>`;
+  document.getElementById('dp-status-select').value=l.status||'New';
+  document.getElementById('dp-call-btn').href='tel:'+l.phone;
+  document.getElementById('dp-wa-btn').href='https://wa.me/'+l.phone.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('Hi '+l.name+', calling from The Estate Empire regarding your plot enquiry. Good time to talk?');
+  document.getElementById('dp-contact').innerHTML=[['Phone',`<a href="tel:${l.phone}">${esc(l.phone)}</a>`],['Email',l.email?`<a href="mailto:${l.email}">${esc(l.email)}</a>`:'—'],['City',l.city||'—'],['Added',fmtDate(l.createdAt)]].map(([k,v])=>`<div class="dp-row"><div class="dp-key">${k}</div><div class="dp-val">${v}</div></div>`).join('');
+  document.getElementById('dp-details').innerHTML=[['Type',l.type||'—'],['Budget',l.budget||'—'],['Plot',l.plot||'—'],['Source',l.source||'—'],['Follow-up',l.followup?fmtDate(new Date(l.followup).getTime()):'—']].map(([k,v])=>`<div class="dp-row"><div class="dp-key">${k}</div><div class="dp-val">${v}</div></div>`).join('');
+  renderNotes(l);
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');currentDetailId=null;}
+function renderNotes(l){
+  const notes=l.notes||[];
+  document.getElementById('dp-notes').innerHTML=notes.length?notes.slice().reverse().map((n,i)=>`<div class="note-item"><div class="note-text">${esc(n.text)}</div><div class="note-meta">${new Date(n.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div><button class="note-del" onclick="deleteNote(${notes.length-1-i})">×</button></div>`).join(''):'<div style="font-size:0.75rem;color:rgba(245,240,232,0.22);padding:6px 0;">No notes yet.</div>';
+}
+function addNote(){
+  const inp=document.getElementById('note-input');const text=inp.value.trim();
+  if(!text||!currentDetailId)return;
+  const leads=getLeads();const l=leads.find(x=>x.id===currentDetailId);if(!l)return;
+  if(!l.notes)l.notes=[];l.notes.push({text,ts:Date.now()});inp.value='';
+  saveLeads(leads);openDetail(currentDetailId);showToast('Note added.');
+}
+function deleteNote(idx){
+  const leads=getLeads();const l=leads.find(x=>x.id===currentDetailId);
+  if(!l||!l.notes)return;l.notes.splice(idx,1);saveLeads(leads);openDetail(currentDetailId);
+}
+function updateLeadStatus(){
+  if(!currentDetailId)return;
+  const leads=getLeads();const l=leads.find(x=>x.id===currentDetailId);if(!l)return;
+  l.status=document.getElementById('dp-status-select').value;l.updatedAt=Date.now();
+  saveLeads(leads);openDetail(currentDetailId);showToast('Status → '+l.status);
+}
+function editCurrentLead(){if(currentDetailId){closeDetail();openEditModal(currentDetailId);}}
+function deleteLead(){if(currentDetailId)deleteLeadById(currentDetailId,true);}
+function deleteLeadById(id,closePanel){
+  if(!confirm('Delete this lead? Cannot be undone.'))return;
+  const leads=getLeads().filter(l=>l.id!==id);saveLeads(leads);
+  if(closePanel)closeDetail();showToast('Lead deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════════════
+function exportCSV(){
+  const leads=getLeads();if(!leads.length){showToast('No leads to export.','error');return;}
+  const cols=['Name','Phone','Email','City','Type','Budget','Plot','Source','Status','Follow-up','Created'];
+  const rows=leads.map(l=>[l.name,l.phone,l.email||'',l.city||'',l.type||'',l.budget||'',l.plot||'',l.source||'',l.status||'New',l.followup||'',new Date(l.createdAt).toLocaleDateString('en-IN')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const csv=[cols.join(','),...rows].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='ee-leads-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  showToast('Exported '+leads.length+' leads.');
+}
+
+// ══════════════════════════════════════════════════════
+// REFRESH + STORAGE LISTENER
+// ══════════════════════════════════════════════════════
+function refreshAll(){
+  const active=document.querySelector('.view.active')?.id?.replace('view-','');
+  if(active==='dashboard')renderDashboard();
+  if(active==='leads')renderLeadsTable();
+  if(active==='pipeline')renderPipeline();
+  if(active==='analytics')renderAnalytics();
+  document.getElementById('sb-lead-count').textContent=getLeads().length;
+  document.getElementById('bn-badge').textContent=getLeads().length;
+}
+window.addEventListener('storage',e=>{
+  if(e.key===STORAGE_KEY){refreshAll();showToast('🔔 New lead from website!');}
+});
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+var toastTimer;
+function showToast(msg,type){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast show'+(type==='error'?' error':'');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ══════════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════════
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+setInterval(updateClock,1000);updateClock();
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+renderDashboard();
+</script>
+</body>
+</html>
